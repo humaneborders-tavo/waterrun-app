@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="theme-color" content="#0e6e7d"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Humane Borders — Water Run</title>
+<style>
+  :root{
+    --paper:#f7f4ee; --ink:#15211f; --muted:#5c6b6b; --line:#d9d2c6;
+    --teal:#0e6e7d; --teal-press:#08434d; --sand:#e7dcc6; --amber:#b5641b;
+    --green:#2e7d4f; --green-bg:#e3f1e7; --danger:#b23b3b;
+    --tap:60px; --shadow:0 6px 20px rgba(0,0,0,.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(circle at 50% 0%, #1c2e36, #0b141a 70%);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); display:flex; align-items:center; justify-content:center; min-height:100%; padding:16px;}
+  .phone{width:100%; max-width:412px; height:min(880px,94vh); background:var(--paper);
+    border-radius:36px; overflow:hidden; position:relative; box-shadow:0 0 0 10px #0a0f12,0 20px 60px rgba(0,0,0,.5);
+    display:flex; flex-direction:column;}
+  @media (max-width:480px){ body{padding:0} .phone{max-width:none; height:100vh; border-radius:0; box-shadow:none} }
+  .topbar{background:var(--teal); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:10px; min-height:58px}
+  .topbar .back{font-size:26px; width:34px; cursor:pointer; opacity:.95}
+  .topbar h1{font-size:18px; margin:0; font-weight:700; flex:1}
+  .topbar .sub{font-size:12.5px; opacity:.85; font-weight:500}
+  .sun{margin-left:auto; background:rgba(255,255,255,.18); border:none; color:#fff; border-radius:20px; padding:7px 12px; font-size:13px; font-weight:600; cursor:pointer}
+  .progress{background:#0a525e; color:#fff; padding:9px 16px; font-size:13.5px; display:flex; align-items:center; gap:10px}
+  .progress .bar{flex:1; height:8px; background:rgba(255,255,255,.25); border-radius:6px; overflow:hidden}
+  .progress .bar i{display:block; height:100%; background:#8fe3c0; width:0%; transition:width .3s}
+  .screen{flex:1; overflow-y:auto; padding:18px 16px 110px; -webkit-overflow-scrolling:touch}
+  .screen.center{display:flex; flex-direction:column; justify-content:center}
+  h2.title{font-size:23px; margin:2px 0 4px; letter-spacing:-.3px}
+  p.lead{color:var(--muted); font-size:15px; margin:0 0 18px; line-height:1.45}
+  label.fld{display:block; font-size:14px; font-weight:700; margin:18px 0 8px; color:#33403e}
+  .hint{font-size:12.5px; color:var(--muted); font-weight:500; margin-left:6px}
+  input.num,select.sel{width:100%; height:var(--tap); border:2px solid var(--line); border-radius:14px; background:#fff; font-size:21px; padding:0 16px; color:var(--ink); font-weight:600}
+  input.num:focus,select.sel:focus{outline:none; border-color:var(--teal)}
+  .stepper{display:flex; align-items:center; gap:10px}
+  .stepper button{width:var(--tap); height:var(--tap); border-radius:14px; border:2px solid var(--teal); background:#fff; color:var(--teal); font-size:30px; font-weight:700; cursor:pointer; flex:none}
+  .stepper input{flex:1; text-align:center}
+  .seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px}
+  .seg button{height:var(--tap); border:2px solid var(--line); background:#fff; border-radius:14px; font-size:17px; font-weight:700; color:#445; cursor:pointer}
+  .seg button.on{background:var(--teal); border-color:var(--teal); color:#fff}
+  .toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; border:2px solid var(--line); border-radius:14px; padding:12px 16px; background:#fff}
+  .toggle .sw{width:64px; height:36px; border-radius:20px; background:#cfd6d4; position:relative; transition:.2s; flex:none}
+  .toggle.on .sw{background:var(--green)}
+  .toggle .sw b{position:absolute; top:3px; left:3px; width:30px; height:30px; border-radius:50%; background:#fff; transition:.2s}
+  .toggle.on .sw b{left:31px}
+  .toggle .lab{font-size:16px; font-weight:700}
+  .cards{display:flex; flex-direction:column; gap:10px}
+  .card{display:flex; align-items:center; gap:14px; border:2px solid var(--line); background:#fff; border-radius:14px; padding:14px 16px; cursor:pointer; min-height:var(--tap)}
+  .card .ic{width:40px; height:40px; border-radius:10px; background:var(--sand); display:flex; align-items:center; justify-content:center; font-size:20px; flex:none}
+  .card .t{font-size:17px; font-weight:700}
+  .card .d{font-size:13px; color:var(--muted)}
+  .card .chev{margin-left:auto; color:#b9c0bd; font-size:22px}
+  .stations{display:flex; flex-direction:column; gap:10px}
+  .st{display:flex; align-items:center; gap:14px; border:2px solid var(--line); background:#fff; border-radius:14px; padding:13px 14px; cursor:pointer; min-height:var(--tap)}
+  .st .num{width:34px; height:34px; border-radius:50%; background:var(--sand); color:#6a5a39; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; flex:none}
+  .st.done{background:var(--green-bg); border-color:#bfe0c9}
+  .st.done .num{background:var(--green); color:#fff}
+  .st .nm{font-size:17px; font-weight:700}
+  .st .meta{font-size:12.5px; color:var(--muted)}
+  .st .stat{margin-left:auto; font-size:13px; font-weight:700; color:var(--muted)}
+  .st.done .stat{color:var(--green)}
+  .pill{display:inline-block; font-size:11px; font-weight:800; color:#fff; background:var(--amber); border-radius:20px; padding:2px 8px; margin-left:6px; vertical-align:middle}
+  .navlink{color:var(--teal); font-weight:700; text-decoration:none; font-size:13px}
+  .actionbar{position:absolute; left:0; right:0; bottom:0; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(to top, var(--paper) 70%, rgba(247,244,238,0)); display:flex; gap:10px}
+  .btn{flex:1; height:var(--tap); border-radius:16px; border:none; font-size:18px; font-weight:800; cursor:pointer}
+  .btn.primary{background:var(--teal); color:#fff; box-shadow:var(--shadow)}
+  .btn.primary:active{background:var(--teal-press)}
+  .btn.ghost{background:#fff; color:var(--teal); border:2px solid var(--teal); flex:0 0 auto; padding:0 18px}
+  .btn:disabled{opacity:.45}
+  .sum{background:#fff; border:2px solid var(--line); border-radius:14px; padding:6px 16px; margin-top:8px}
+  .sum .row{display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:15px}
+  .sum .row:last-child{border-bottom:none}
+  .sum .row .k{color:var(--muted)}
+  .sum .row .v{font-weight:700; text-align:right}
+  .note{background:#eef6f3; border:1px solid #cfe6dd; border-radius:12px; padding:11px 14px; font-size:13px; color:#28524a; display:flex; gap:8px; margin-top:14px}
+  .note.warn{background:#fbeede; border-color:#eecfa6; color:#7a4a12}
+  .big-num{font-size:46px; font-weight:800; color:var(--teal); text-align:center; margin:6px 0}
+  .doneic{width:96px; height:96px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:54px; margin:6px auto 18px}
+  .doneic.queued{background:var(--amber)}
+  body.sun .phone{--paper:#fffdf7; --ink:#000; --muted:#3a3a3a; --line:#9a9a9a}
+  body.sun .topbar{background:#063b44}
+  textarea.ta{width:100%; min-height:84px; border:2px solid var(--line); border-radius:14px; font-size:16px; padding:12px 14px; font-family:inherit}
+  .stamp{font-size:13px; color:var(--muted); background:#fff; border:2px dashed var(--line); border-radius:12px; padding:12px 14px; font-weight:600}
+  .stamp b{color:var(--ink)}
+  .toprow{display:flex; gap:10px}.toprow>*{flex:1}
+  .syncbar{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; padding:9px 14px; border-radius:12px; margin-top:14px}
+  .syncbar.pending{background:#fbeede; color:#7a4a12; border:1px solid #eecfa6}
+  .syncbar.ok{background:var(--green-bg); color:#1f6b41; border:1px solid #bfe0c9}
+  .syncbar button{margin-left:auto; background:var(--teal); color:#fff; border:none; border-radius:10px; padding:8px 12px; font-weight:700; cursor:pointer}
+  .dot{width:9px;height:9px;border-radius:50%}
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+
+<script>
+/* =========================================================================
+   CONFIG — set ENDPOINT to your back-end submission URL once it's deployed.
+   Leave blank to run in DEMO mode (no network; shows what would be sent).
+   See the Production Deployment Plan for how to stand up the endpoint.
+   ========================================================================= */
+const CONFIG = {
+  ENDPOINT: "https://water-run-proxy.ofuentes-ee0.workers.dev",   // public Cloudflare Worker proxy (hides the flow URL)
+  APP_KEY:  ""             // optional shared key (set here AND on the worker if you enable it)
+};
+// Endpoint can also be set in-app (Settings), stored on this device only — handy for testing.
+function epoint(){ return (localStorage.getItem('wr_endpoint') || CONFIG.ENDPOINT || '').trim(); }
+function akey(){ return (localStorage.getItem('wr_appkey') || CONFIG.APP_KEY || '').trim(); }
+
+/* ---------- DATA (from the live Stations list) ---------- */
+const ROUTES = {
+  "Avra Valley":["Bruce Parks","Reyes Carillo","Whispering Coyote","Polaris",["Ed McCullough",true]],
+  "Altar Valley":["Jackalope","Duval North","Guadalupe","Poplar Grove","Bishop Carcano","Kim Johnson"],
+  "Ironwood":["Gene Buell","Silverbell","Tim Holt","Ed McCullough"],
+  "TBR":["ABS","Dancehall","Ruby","TBR Border","TBR tank"],
+  "Warsaw Canyon":["Esperanza"],
+  "Arivaca South":["Green Valley (Pecan Orchard)","K-9","Cemetery Hill"],
+  "Arivaca North":["Rocky Road","Soberanes","Hummingbird"],
+  "OP Western Desert":["Growler West","Growler East","Urrea","Pozo Nuevo"],
+  "OP Traditional":["Aguajita Wash","Senita Basin","OP East"],
+  "Byrd Camp":["Purple Mountain"]
+};
+const DRIVERS=["Laurie Cantillo","Steve Chapman","Mike Green","Scott Larson","Joel Smith","Scott Smith"];
+const TRUCKS=["12","17","23","41"];
+const FUELMAP={"¼":"1/4","½":"1/2","¾":"3/4","Full":"Full"};
+/* SharePoint Stations list item IDs (route||name -> id). Refresh if the Stations list is rebuilt. */
+const STATION_IDS={"Avra Valley||Bruce Parks":1,"Avra Valley||Reyes Carillo":2,"Avra Valley||Whispering Coyote":3,"Avra Valley||Polaris":4,"Avra Valley||Ed McCullough":5,"Altar Valley||Jackalope":6,"Altar Valley||Duval North":7,"Altar Valley||Guadalupe":8,"Altar Valley||Poplar Grove":9,"Altar Valley||Bishop Carcano":10,"Altar Valley||Kim Johnson":11,"Ironwood||Gene Buell":12,"Ironwood||Silverbell":13,"Ironwood||Tim Holt":14,"Ironwood||Ed McCullough":15,"TBR||ABS":16,"TBR||Dancehall":17,"TBR||Ruby":18,"TBR||TBR Border":19,"TBR||TBR tank":20,"Warsaw Canyon||Esperanza":21,"Arivaca South||Green Valley (Pecan Orchard)":22,"Arivaca South||K-9":23,"Arivaca South||Cemetery Hill":24,"Arivaca North||Rocky Road":25,"Arivaca North||Soberanes":26,"Arivaca North||Hummingbird":27,"OP Western Desert||Growler West":28,"OP Western Desert||Growler East":29,"OP Western Desert||Urrea":30,"OP Western Desert||Pozo Nuevo":31,"OP Traditional||Aguajita Wash":32,"OP Traditional||Senita Basin":33,"OP Traditional||OP East":34,"Byrd Camp||Purple Mountain":35};
+
+/* ---------- STATE ---------- */
+let S=null;
+function newRun(){
+  S={ phase:"home", route:null, driver:DRIVERS[1], truck:"17",
+      startMileage:"", fuelBegin:"¾", pumpBegin:"N/A", polesBegin:6, barrelsBegin:8,
+      depart:nowTime(), date:today(), startedISO:new Date().toISOString(),
+      stations:[], cur:0,
+      endMileage:"", fuelEnd:"Full", pumpEnd:"N/A", poles:0, barrels:1, migrants:"", notes:"",
+      submitState:null };
+}
+function today(){return new Date().toLocaleDateString(undefined,{month:"numeric",day:"numeric",year:"2-digit"});}
+function nowTime(){return new Date().toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});}
+function buildStations(route){
+  S.stations=ROUTES[route].map(s=>{const name=Array.isArray(s)?s[0]:s,winter=Array.isArray(s)?s[1]:false;
+    return {name,winter,done:false,gallons:"",tds:"",temp:"",changed:false};});
+}
+const doneCount=()=>S.stations.filter(s=>s.done).length;
+
+/* ---------- SUBMISSION PAYLOAD (maps to SharePoint internal names) ---------- */
+function buildPayload(){
+  const run={
+    Title: `${S.route} - ${S.date} - Truck ${S.truck}`,
+    WaterRun: S.route,
+    Driver: S.driver,
+    NameofPassengers: "",
+    TruckNumber: S.truck,
+    DateofTrip: S.startedISO,
+    ActualDepartureTime: S.startedISO,
+    ReturnTime: new Date().toISOString(),
+    StartingMileage: num(S.startMileage),
+    EndingMileage: num(S.endMileage),
+    FuelLevelatTripStart: FUELMAP[S.fuelBegin]||S.fuelBegin,
+    FuelLevelatTripEnd: FUELMAP[S.fuelEnd]||S.fuelEnd,
+    PumpLevelatTripStart: S.pumpBegin,
+    PumpLevelatTripEnd: S.pumpEnd,
+    PolesinTruckatTripStart: num(S.polesBegin),
+    NumberofPolestoReplace: num(S.poles),
+    BarrelsinTruckTripStart: num(S.barrelsBegin),
+    BarrelstoReplace: num(S.barrels),
+    MigrantsEncountered: S.migrants||"",
+    TripNotes: S.notes||"",
+    RunStatus: "Closed"
+  };
+  // clean: drop empties + pump "N/A" so the back end can store the run as-is
+  Object.keys(run).forEach(k=>{
+    if(run[k]===null||run[k]===undefined||run[k]==="") delete run[k];
+    if((k==="PumpLevelatTripStart"||k==="PumpLevelatTripEnd")&&run[k]==="N/A") delete run[k];
+  });
+  return {
+    run,
+    stations: S.stations.filter(s=>s.done).map(s=>({
+      Station: s.name, StationId: STATION_IDS[`${S.route}||${s.name}`]||null,
+      GallonsUsed: num(s.gallons), TDS: num(s.tds),
+      Temperature: num(s.temp), ChangedOutRefilled: !!s.changed
+    })),
+    meta:{ submittedAt:new Date().toISOString(), appVersion:"1.0" }
+  };
+}
+function num(v){const n=parseFloat(v); return isNaN(n)?null:n;}
+
+/* ---------- OFFLINE QUEUE + SUBMIT ---------- */
+const QKEY="wr_queue";
+function queue(){ try{return JSON.parse(localStorage.getItem(QKEY)||"[]");}catch(e){return [];} }
+function setQueue(q){ localStorage.setItem(QKEY,JSON.stringify(q)); }
+function enqueue(p){ const q=queue(); q.push(p); setQueue(q); }
+
+async function postOne(p){
+  if(!epoint()) throw new Error("demo");        // demo mode: never actually sends
+  const r=await fetch(epoint(),{method:"POST",
+    headers:{"Content-Type":"application/json","x-app-key":akey()},
+    body:JSON.stringify(p)});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return true;
+}
+async function flushQueue(){
+  let q=queue(), sent=0;
+  for(const p of [...q]){
+    try{ await postOne(p); q=q.filter(x=>x!==p); setQueue(q); sent++; }
+    catch(e){ break; }   // stop on first failure (likely offline); keep the rest queued
+  }
+  return {sent, remaining:queue().length};
+}
+async function submitRun(){
+  const p=buildPayload();
+  if(!epoint()){ S.submitState="demo"; go("done"); return; }
+  try{ await postOne(p); S.submitState="sent"; }
+  catch(e){ enqueue(p); S.submitState="queued"; }
+  go("done");
+}
+
+/* ---------- RENDER ---------- */
+const el=document.getElementById("app");
+function h(html){el.innerHTML=html;}
+function esc(t){return (t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function topbar(title,sub,back){return `<div class="topbar">${back?`<div class="back" onclick="${back}">‹</div>`:""}
+  <div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:""}</div>
+  <button class="sun" onclick="document.body.classList.toggle('sun')">☀ Sun</button></div>`;}
+function progress(){const pct=S.stations.length?Math.round(doneCount()/S.stations.length*100):0;
+  return `<div class="progress"><span>${doneCount()} of ${S.stations.length} stations</span>
+  <div class="bar"><i style="width:${pct}%"></i></div></div>`;}
+
+function render(){({home,start:startScreen,stations:stationsScreen,entry:entryScreen,return:returnScreen,done:doneScreen,setup:setupScreen}[S.phase]||home)();}
+
+function setupScreen(){
+  h(`${topbar("Settings","Connect this app to your portal","go('home')")}
+  <div class="screen">
+    <h2 class="title">Connection</h2>
+    <p class="lead">Paste the submission link (the flow HTTP URL) below. It's saved only on this device.</p>
+    <label class="fld">Submission URL</label>
+    <textarea class="ta" id="epin" placeholder="https://..." style="min-height:110px">${esc(epoint())}</textarea>
+    <label class="fld">App key <span class="hint">optional</span></label>
+    <input class="num" id="akin" value="${esc(akey())}" style="font-size:15px">
+    <div class="note">🔒 <span>Stored in this browser only. For full rollout it gets built into the app for everyone.</span></div>
+  </div>
+  <div class="actionbar">
+    <button class="btn ghost" onclick="go('home')">Cancel</button>
+    <button class="btn primary" onclick="saveSetup()">Save</button>
+  </div>`);
+}
+function saveSetup(){
+  var e=(document.getElementById('epin').value||'').trim();
+  var k=(document.getElementById('akin').value||'').trim();
+  if(e) localStorage.setItem('wr_endpoint',e); else localStorage.removeItem('wr_endpoint');
+  if(k) localStorage.setItem('wr_appkey',k); else localStorage.removeItem('wr_appkey');
+  go('home');
+}
+
+function home(){
+  const pend=queue().length;
+  const sync = pend? `<div class="syncbar pending"><span class="dot" style="background:#b5641b"></span>${pend} run${pend>1?'s':''} waiting to sync<button onclick="manualSync()">Sync now</button></div>`
+                   : `<div class="syncbar ok"><span class="dot" style="background:#2e7d4f"></span>All runs synced</div>`;
+  h(`${topbar("Humane Borders","Water Run logbook")}
+  <div class="screen center">
+    <div style="text-align:center;font-size:54px">🚰</div>
+    <h2 class="title" style="text-align:center">Start a water run</h2>
+    <p class="lead" style="text-align:center">Pick your route and the stations load automatically. Enter readings as you go — works offline, syncs when you have signal.</p>
+    ${sync}
+    ${epoint()?'<div class="syncbar ok"><span class="dot" style="background:#2e7d4f"></span>Connected to portal</div>':'<div class="note warn">⚙ <span>Not connected yet — tap the gear below and paste your submission link.</span></div>'}
+  </div>
+  <div class="actionbar"><button class="btn ghost" onclick="go('setup')">⚙</button><button class="btn primary" onclick="go('start')">Start a Water Run</button></div>`);
+}
+async function manualSync(){ const r=await flushQueue(); render(); }
+
+function startScreen(){
+  const routeCards=Object.keys(ROUTES).map(r=>`<div class="card" onclick="pickRoute('${r}')" style="${S.route===r?'border-color:var(--teal);background:#eef6f4':''}">
+    <div class="ic">📍</div><div><div class="t">${r}</div><div class="d">${ROUTES[r].length} stations</div></div>
+    <div class="chev">${S.route===r?'✓':'›'}</div></div>`).join("");
+  const detail=!S.route?"":`
+    <label class="fld">Driver</label>
+    <select class="sel" onchange="S.driver=this.value">${DRIVERS.map(d=>`<option ${d===S.driver?'selected':''}>${d}</option>`).join("")}</select>
+    <label class="fld">Truck #</label>
+    <div class="seg">${TRUCKS.map(t=>`<button class="${S.truck===t?'on':''}" onclick="S.truck='${t}';render()">${t}</button>`).join("")}</div>
+    <label class="fld">Starting mileage</label>${stepper("startMileage",1)}
+    <label class="fld">Fuel at start</label>
+    <div class="seg">${["¼","½","¾","Full"].map(f=>`<button class="${S.fuelBegin===f?'on':''}" onclick="S.fuelBegin='${f}';render()">${f}</button>`).join("")}</div>
+    <label class="fld">Pump at start</label>
+    <div class="seg">${["½","Full","N/A"].map(f=>`<button class="${S.pumpBegin===f?'on':''}" onclick="S.pumpBegin='${f}';render()">${f}</button>`).join("")}</div>
+    <div class="toprow"><div><label class="fld">Poles in truck</label>${stepper("polesBegin",1)}</div>
+      <div><label class="fld">Barrels in truck</label>${stepper("barrelsBegin",1)}</div></div>
+    <div class="stamp" style="margin-top:18px">📅 <b>${S.date}</b> · 🕖 Departed <b>${S.depart}</b> <span class="hint">(auto)</span></div>`;
+  h(`${topbar("Start a run","At the yard — departure","go('home')")}
+  <div class="screen"><h2 class="title">Which route?</h2><p class="lead">Tap your route. The right stations load for you.</p>
+    <div class="cards">${routeCards}</div>${detail}</div>
+  <div class="actionbar"><button class="btn primary" ${S.route&&S.startMileage?'':'disabled'} onclick="beginRun()">${S.route?'Start run →':'Pick a route'}</button></div>`);
+}
+function stepper(key,step){return `<div class="stepper"><button onclick="bump('${key}',-${step})">–</button>
+  <input class="num" inputmode="numeric" value="${S[key]}" oninput="S.${key}=this.value">
+  <button onclick="bump('${key}',${step})">+</button></div>`;}
+function bump(key,d){let v=parseInt(S[key]||0,10)||0; v=Math.max(0,v+d); S[key]=v; render();}
+
+function stationsScreen(){
+  const rows=S.stations.map((s,i)=>`<div class="st ${s.done?'done':''}" onclick="openStation(${i})">
+    <div class="num">${s.done?'✓':i+1}</div>
+    <div><div class="nm">${esc(s.name)}${s.winter?'<span class="pill">WINTER</span>':''}</div>
+      <div class="meta">${s.done?`${s.gallons||0} gal · TDS ${s.tds||'—'} · ${s.temp||'—'}°`:'Tap to enter readings'}</div></div>
+    <div class="stat">${s.done?'Done':'›'}</div></div>`).join("");
+  const allDone=doneCount()===S.stations.length;
+  h(`${topbar(S.route,"Tap each station as you go","go('start')")}${progress()}
+  <div class="screen"><div class="stations">${rows}</div>
+    <div class="note">💧 <span>Enter what you actually did at each barrel. Skip one? Just leave it — you can come back.</span></div></div>
+  <div class="actionbar"><button class="btn primary" onclick="go('return')">${allDone?'Finish & return →':`Return to yard (${doneCount()}/${S.stations.length}) →`}</button></div>`);
+}
+function openStation(i){S.cur=i; go('entry');}
+function entryScreen(){
+  const s=S.stations[S.cur];
+  h(`${topbar(esc(s.name),`Station ${S.cur+1} of ${S.stations.length} · ${S.route}`,"go('stations')")}
+  <div class="screen">
+    ${s.winter?'<div class="note warn">❄️ <span>Winter-only station — only service if in season.</span></div>':''}
+    <label class="fld">Gallons used <span class="hint">how many you added</span></label>${entryStepper('gallons',5)}
+    <label class="fld">TDS <span class="hint">total dissolved solids</span></label>${entryStepper('tds',10)}
+    <label class="fld">Water temperature <span class="hint">°F</span></label>${entryStepper('temp',1)}
+    <label class="fld">Changed out / refilled the water?</label>
+    <div class="toggle ${s.changed?'on':''}" onclick="S.stations[${S.cur}].changed=!S.stations[${S.cur}].changed;render()">
+      <span class="lab">${s.changed?'Yes — changed out':'No'}</span><span class="sw"><b></b></span></div>
+    <a class="navlink" style="display:inline-block;margin-top:18px" href="#" onclick="return false">🧭 Navigate to this barrel</a></div>
+  <div class="actionbar"><button class="btn ghost" onclick="go('stations')">Back</button>
+    <button class="btn primary" onclick="saveStation()">Save${S.cur<S.stations.length-1?' & next →':''}</button></div>`);
+}
+function entryStepper(key,step){const s=S.stations[S.cur];
+  return `<div class="stepper"><button onclick="bumpSt('${key}',-${step})">–</button>
+    <input class="num" inputmode="numeric" value="${s[key]}" oninput="S.stations[${S.cur}]['${key}']=this.value">
+    <button onclick="bumpSt('${key}',${step})">+</button></div>`;}
+function bumpSt(key,d){let v=parseFloat(S.stations[S.cur][key]||0)||0; v=Math.max(0,v+d); S.stations[S.cur][key]=v; render();}
+function saveStation(){S.stations[S.cur].done=true;
+  const next=S.stations.findIndex((s,i)=>i>S.cur&&!s.done);
+  if(next>=0){S.cur=next; go('entry');} else go('stations');}
+
+function returnScreen(){
+  const miles=(parseInt(S.endMileage,10)||0)-(parseInt(S.startMileage,10)||0);
+  h(`${topbar("Back at the yard","Return — finish up","go('stations')")}
+  <div class="screen">
+    <div class="stamp">🕓 Returned <b>${nowTime()}</b> <span class="hint">(auto)</span></div>
+    <label class="fld">Ending mileage</label>${stepper("endMileage",1)}
+    ${S.endMileage?`<div class="big-num">${miles>0?miles:0} mi</div><p class="lead" style="text-align:center;margin-top:-6px">total this run</p>`:''}
+    <label class="fld">Fuel at end</label>
+    <div class="seg">${["¼","½","¾","Full"].map(f=>`<button class="${S.fuelEnd===f?'on':''}" onclick="S.fuelEnd='${f}';render()">${f}</button>`).join("")}</div>
+    <div class="toprow"><div><label class="fld">Poles to replace</label>${stepper("poles",1)}</div>
+      <div><label class="fld">Barrels to replace</label>${stepper("barrels",1)}</div></div>
+    <label class="fld">Migrants encountered <span class="hint">how many / where</span></label>
+    <textarea class="ta" oninput="S.migrants=this.value" placeholder="Leave blank if none">${esc(S.migrants)}</textarea>
+    <label class="fld">Notes after run</label>
+    <textarea class="ta" oninput="S.notes=this.value" placeholder="Anything the next crew should know">${esc(S.notes)}</textarea>
+    <h2 class="title" style="margin-top:22px">Review</h2>
+    <div class="sum">
+      <div class="row"><span class="k">Run</span><span class="v">${S.route} · ${S.date}</span></div>
+      <div class="row"><span class="k">Driver / Truck</span><span class="v">${esc(S.driver)} · #${S.truck}</span></div>
+      <div class="row"><span class="k">Stations serviced</span><span class="v">${doneCount()} of ${S.stations.length}</span></div>
+      <div class="row"><span class="k">Total gallons</span><span class="v">${S.stations.reduce((a,s)=>a+(parseFloat(s.gallons)||0),0)}</span></div>
+    </div></div>
+  <div class="actionbar"><button class="btn primary" ${S.endMileage?'':'disabled'} onclick="submitRun()">Submit run ✓</button></div>`);
+}
+function doneScreen(){
+  const queued=S.submitState==="queued";
+  const demo=S.submitState==="demo";
+  const msg = queued ? "No signal right now — your run is saved on the device and will sync automatically when you're back in range."
+            : demo  ? "Demo mode: this is exactly what would be sent to SharePoint once the live connection is set up."
+            : "Saved to the Volunteer Portal. Thank you for being out there. 💧";
+  h(`${topbar("Humane Borders","Water Run logbook")}
+  <div class="screen center" style="text-align:center">
+    <div class="doneic ${queued?'queued':''}">${queued?'⏳':'✓'}</div>
+    <h2 class="title">${queued?'Run saved — will sync':(demo?'Run captured':'Run submitted')}</h2>
+    <p class="lead">${S.route} — ${doneCount()} stations. ${msg}</p>
+    <div class="sum" style="text-align:left">
+      <div class="row"><span class="k">Title</span><span class="v">${S.route} · ${S.date} · Truck ${S.truck}</span></div>
+      <div class="row"><span class="k">Total gallons</span><span class="v">${S.stations.reduce((a,s)=>a+(parseFloat(s.gallons)||0),0)}</span></div>
+    </div>
+    ${demo?`<div class="note" style="text-align:left"><span>📦 Payload preview:</span></div><pre style="text-align:left;font-size:11px;background:#101a1e;color:#cfe;padding:12px;border-radius:10px;overflow:auto;max-height:180px">${esc(JSON.stringify(buildPayload(),null,1))}</pre>`:''}
+  </div>
+  <div class="actionbar"><button class="btn primary" onclick="newRun();render()">Start another run</button></div>`);
+}
+
+/* ---------- NAV / BOOT ---------- */
+function go(p){S.phase=p; render();}
+function pickRoute(r){S.route=r; buildStations(r); render();}
+function beginRun(){S.depart=nowTime(); S.startedISO=new Date().toISOString(); go('stations');}
+
+newRun(); render();
+window.addEventListener("online", ()=>{ flushQueue().then(()=>{ if(S.phase==="home") render(); }); });
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{})); }
+</script>
+</body>
+</html>
